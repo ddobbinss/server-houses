@@ -101,6 +101,51 @@ app.get("/api/houses/:id", (req, res)=>{
     res.send(house);
 });
 
+app.put("/api/houses/:id", upload.single("img"), (req,res)=>{
+    
+
+    const house = houses.find((house)=>house._id === parseInt(req.params.id));
+
+    if (!house) {
+        res.status(404).send("The house with the given ID was not found.");
+        return;
+    }
+
+    const isValidUpdate = validateHouse(req.body);
+
+    if (isValidUpdate.error){
+        res.status(400).send(isValidUpdate.error.details[0].message);
+        return;
+    }
+
+    house.name = req.body.name;
+    house.description = req.body.description;
+    house.size = req.body.size;
+    house.bathrooms = req.body.bathrooms;
+    house.bedrooms = req.body.bedrooms;
+
+    if(req.file) {
+        house.main_image = req.file.filename;
+    }
+
+    res.status(200).send(house);
+
+});
+
+app.delete("/api/houses/:id", (req,res)=>{
+    const house = houses.find((house)=>house._id === parseInt(req.params.id));
+
+    if (!house) {
+        res.status(404).send("The house with the given ID was not found.");
+        return;
+    }
+
+    const indexx = houses.indexOf(house);
+    houses.splice(indexx, 1);
+    res.status(200).send(house);
+});
+
+
 app.post("/api/houses", upload.single("img"), (req,res)=>{
     console.log("in post request");
     const result = validateHouse(req.body);
